@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Automasi Affiliate — Pegboard</title>
+<style>
+:root{
+  --lime:#B6F09C; --lime2:#A3E635; --cyan:#67E8F9; --pink:#F9A8D4; --yellow:#FDE047; --purple:#C4B5FD;
+  --cream:#F2EDE3; --ink:#0A0A0A; --paper:#FFFDF5;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+  background-color:#EFE9DC;background-image:radial-gradient(#0a0a0a33 2.2px, transparent 2.3px);background-size:26px 26px;}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+h1,h2,h3{margin:0;text-transform:uppercase;letter-spacing:.02em}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;width:100%;padding:10px;border:3px solid var(--ink);background:#fff;border-radius:0}
+textarea{resize:vertical}
+label{font-weight:700;font-size:.82rem;text-transform:uppercase;display:block;margin:10px 0 4px}
+a{color:var(--ink)}
+/* ---------- layout ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:16px 16px 96px}
+header.top{position:sticky;top:0;z-index:40;background:var(--yellow);border-bottom:3px solid var(--ink)}
+.top-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:1.25rem;text-transform:uppercase;background:var(--ink);color:#fff;padding:6px 12px;box-shadow:4px 4px 0 #00000055}
+.chip{display:inline-flex;align-items:center;gap:6px;border:3px solid var(--ink);background:#fff;padding:3px 10px;font-weight:800;font-size:.8rem;box-shadow:3px 3px 0 var(--ink)}
+.spacer{flex:1}
+/* ---------- nav ---------- */
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+nav.tabs button,.btn{border:3px solid var(--ink);background:#fff;padding:9px 14px;font-weight:800;text-transform:uppercase;box-shadow:4px 4px 0 var(--ink);transition:transform .05s}
+nav.tabs button.active{background:var(--ink);color:#fff}
+nav.tabs button:active,.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn{background:var(--lime2)} .btn.cyan{background:var(--cyan)} .btn.pink{background:var(--pink)} .btn.yellow{background:var(--yellow)} .btn.dark{background:var(--ink);color:#fff} .btn.white{background:#fff} .btn.small{padding:5px 10px;font-size:.8rem;box-shadow:3px 3px 0 var(--ink)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+nav.bottom{display:none}
+/* ---------- cards ---------- */
+.card{border:3px solid var(--ink);background:var(--paper);box-shadow:7px 7px 0 var(--ink);padding:16px;margin-bottom:18px}
+.card.lime{background:var(--lime)} .card.cyan{background:var(--cyan)} .card.pink{background:var(--pink)} .card.yellow{background:var(--yellow)} .card.purple{background:var(--purple)} .card.dark{background:var(--ink);color:#fff}
+.section-title{border:3px solid var(--ink);background:var(--ink);color:#fff;box-shadow:7px 7px 0 var(--ink);padding:14px 16px;margin:22px 0 16px;position:relative}
+.section-title:before{content:"";display:block;height:6px;background:linear-gradient(90deg,var(--lime2) 0 25%,var(--cyan) 25% 50%,var(--pink) 50% 75%,var(--yellow) 75% 100%);margin:-14px -16px 10px;border-bottom:3px solid var(--ink)}
+.section-title h2{font-size:1.35rem}
+.section-title p{margin:4px 0 0;color:var(--cream);font-size:.92rem}
+.grid{display:grid;gap:16px}
+.grid.kpi{grid-template-columns:repeat(2,1fr)}
+.grid.cards{grid-template-columns:1fr}
+@media(min-width:640px){.grid.cards{grid-template-columns:repeat(2,1fr)} .grid.kpi{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:980px){.grid.cards{grid-template-columns:repeat(3,1fr)}}
+.kpi-num{font-size:1.7rem;font-weight:900}
+.kpi-label{font-weight:800;text-transform:uppercase;font-size:.78rem}
+.sticky-bar{position:sticky;top:64px;z-index:30;background:var(--cream);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:10px;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1;min-width:140px}
+.row>.narrow{flex:0 1 auto;min-width:0}
+.tag{display:inline-block;border:2px solid var(--ink);padding:1px 8px;font-size:.72rem;font-weight:800;text-transform:uppercase;background:#fff}
+.tag.shopee{background:#FDBA74}.tag.tiktok{background:var(--ink);color:#fff}.tag.tokopedia{background:#86EFAC}
+.checklist{list-style:none;padding:0;margin:8px 0}
+.checklist li{padding:5px 0;border-bottom:2px dashed #0a0a0a33;font-weight:600}
+.checklist li.done:before{content:"✅ "}
+.checklist li.todo:before{content:"⬜ "}
+.checklist li.miss:before{content:"❌ "}
+img.prod{width:100%;height:170px;object-fit:cover;border:3px solid var(--ink);background:#ddd;display:block}
+.price{font-size:1.25rem;font-weight:900}
+.strike{text-decoration:line-through;opacity:.65;font-weight:700}
+.msg{border:3px solid var(--ink);padding:10px 12px;font-weight:700;margin:10px 0;background:#fff}
+.msg.err{background:#FECACA}.msg.ok{background:var(--lime)}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{border:2px solid var(--ink);padding:6px;text-align:left;background:#fff;vertical-align:top}
+th{background:var(--yellow)}
+.overflow{overflow-x:auto}
+.hidden{display:none!important}
+pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:3px solid var(--ink);padding:10px}
+.wf-steps{margin:8px 0;padding-left:20px;font-weight:600}
+.progress{font-weight:800;text-transform:uppercase;font-size:.8rem}
+footer{font-size:.8rem;font-weight:600;text-align:center;padding:18px 0 6px}
+/* ---------- bottom nav (mobile) ---------- */
+@media(max-width:767px){
+  nav.tabs{display:none}
+  nav.bottom{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:3px solid var(--ink);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;align-items:end}
+  nav.bottom button{border:none;background:none;font-weight:800;font-size:.68rem;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 6px}
+  nav.bottom button .ic{font-size:1.15rem}
+  nav.bottom button.active{background:var(--yellow);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+  nav.bottom button.plus{background:var(--lime2);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);border-radius:50%;width:52px;height:52px;justify-content:center;font-size:1.4rem;margin-top:-22px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="logo">📌 Affiliate Pegboard</div>
+    <span class="chip">Shopee</span><span class="chip">TikTok Shop</span><span class="chip">Tokopedia</span>
+    <div class="spacer"></div>
+    <span class="chip hidden" id="userChip">👤 <span id="userName"></span></span>
+    <button class="btn small white hidden" id="logoutBtn" type="button">Logout</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ================= AUTH ================= -->
+  <section id="authView">
+    <div class="section-title"><h2>Login — Web Automasi Affiliate</h2><p>Masuk dengan username untuk membuka dashboard pegboard-mu. Belum punya akun? Daftar dulu, gratis.</p></div>
+    <div class="card lime" style="max-width:520px;margin:0 auto">
+      <h3 id="authTitle">🔐 Login</h3>
+      <div id="authMsg"></div>
+      <form id="authForm">
+        <label for="authUser">Username</label>
+        <input id="authUser" autocomplete="username" required placeholder="mis. clark">
+        <label for="authPass">Password</label>
+        <input id="authPass" type="password" autocomplete="current-password" required placeholder="••••••••">
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn dark" type="submit" id="authSubmit">Login</button>
+          <button class="btn white" type="button" id="authToggle">Belum punya akun? Daftar</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= APP ================= -->
+  <section id="appView" class="hidden">
+    <nav class="tabs" id="tabNav"></nav>
+
+    <!-- DASHBOARD -->
+    <div class="view" id="view-dashboard">
+      <div class="section-title"><h2>Dashboard Pegboard</h2><p>Semua angka berasal dari data yang kamu catat sendiri — tidak ada angka karangan.</p></div>
+      <div class="card yellow">
+        <h3>🎯 Fokus Hari Ini</h3>
+        <div id="focusToday" style="margin-top:8px;font-weight:600"></div>
+      </div>
+      <div class="card cyan">
+        <h3>🚀 Checklist Awal</h3>
+        <ul class="checklist" id="startChecklist"></ul>
+      </div>
+      <div class="grid kpi" id="kpiGrid"></div>
+    </div>
+
+    <!-- MULAI CEPAT -->
+    <div class="view hidden" id="view-cepat">
+      <div class="section-title"><h2>Mulai Cepat</h2><p>Tempel link → ekstrak terverifikasi → konten AI → preview → Post. Semua dalam 1 layar.</p></div>
+      <div class="card lime">
+        <h3>Langkah 1 — Tempel Link Produk</h3>
+        <div class="row">
+          <div><label for="wizUrl">Link Shopee / TikTok Shop / Tokopedia</label><input id="wizUrl" placeholder="https://…"></div>
+          <div class="narrow"><button class="btn dark" id="wizExtractBtn" type="button">Ekstrak Data</button></div>
+        </div>
+        <div id="wizMsg"></div>
+        <div id="wizCheck" class="hidden">
+          <h4 style="margin:14px 0 4px;text-transform:uppercase">Checklist Verifikasi Ekstrak</h4>
+          <ul class="checklist" id="wizCheckList"></ul>
+        </div>
+      </div>
+      <div class="card cyan">
+        <h3>Langkah 2 — Simpan &amp; Buat Konten AI</h3>
+        <p style="font-weight:600">Produk hasil ekstrak disimpan dulu, lalu caption, hook, script &amp; CTA dibuat otomatis.</p>
+        <button class="btn dark" id="wizGenerateBtn" type="button" disabled>Simpan &amp; Buat Konten</button>
+        <div id="wizContent" style="margin-top:10px"></div>
+      </div>
+      <div class="card pink">
+        <h3>Langkah 3 — Preview &amp; Posting</h3>
+        <div id="wizPreview"><p style="font-weight:600">Preview X / Threads / Facebook muncul di sini setelah konten dibuat.</p></div>
+        <button class="btn dark" id="wizPostBtn" type="button" disabled>Buat 3 Draft Posting</button>
+        <div id="wizPostMsg"></div>
+      </div>
+    </div>
+
+    <!-- PRODUK -->
+    <div class="view hidden" id="view-produk">
+      <div class="section-title"><h2>Riset &amp; Kelola Produk</h2><p>Tempel produk dari 3 platform, link affiliate + UTM dibuat otomatis, lalu catat performa aslinya dari dashboard masing-masing platform.</p></div>
+
+      <div class="sticky-bar">
+        <div class="row">
+          <div><label for="searchInput">🔎 Cari produk</label><input id="searchInput" placeholder="Nama produk…"></div>
+          <div><label for="filterPlatform">Platform</label>
+            <select id="filterPlatform"><option value="">Semua platform</option><option value="shopee">Shopee</option><option value="tiktok">TikTok Shop</option><option value="tokopedia">Tokopedia</option></select></div>
+          <div><label for="filterStatus">Status posting</label>
+            <select id="filterStatus"><option value="">Semua status</option><option value="belum">Belum diposting</option><option value="sudah">Sudah diposting</option></select></div>
+        </div>
+      </div>
+
+      <div class="card cyan">
+        <h3>⚡ Ekstrak Otomatis dari Link</h3>
+        <div class="row">
+          <div><label for="extUrl">Link produk</label><input id="extUrl" placeholder="Tempel link Shopee / TikTok Shop / Tokopedia…"></div>
+          <div class="narrow"><button class="btn dark" id="extBtn" type="button">Ekstrak Data</button></div>
+        </div>
+        <div id="extMsg"></div>
+        <div id="extCheck" class="hidden"><h4 style="margin:12px 0 4px;text-transform:uppercase">Checklist Verifikasi</h4><ul class="checklist" id="extCheckList"></ul></div>
+        <p style="font-weight:600">Khusus Shopee: ekstraksi server sering diblokir proteksi bot Shopee. Kalau gagal, pakai panel Bookmarklet atau Impor CSV di bawah — datanya tetap dari halaman/link yang sama.</p>
+      </div>
+
+      <div class="card yellow">
+        <h3>📌 Ekstrak via Browsermu (Bookmarklet)</h3>
+        <p style="font-weight:600">1) Seret tombol di bawah ke bookmark bar browsermu (sekali saja). 2) Buka halaman produk di Shopee/TikTok/Tokopedia saat kamu sudah login. 3) Klik bookmarklet-nya — data produk tersalin. 4) Tempel hasilnya di kotak bawah, form produk terisi otomatis.</p>
+        <p><a id="bookmarkletLink" href="#" draggable="true" class="btn" style="display:inline-block;text-decoration:none;background:var(--lime2)">📌 Ekstrak Produk Ini</a>
+        <button class="btn small white" id="bmCopyBtn" type="button">Salin Kode Bookmarklet</button></p>
+        <label for="bmPaste">Tempel hasil bookmarklet (JSON) di sini</label>
+        <textarea id="bmPaste" rows="3" placeholder='{"name":"…","price":…,"sourceUrl":"…"}'></textarea>
+        <div style="margin-top:8px"><button class="btn dark" id="bmApplyBtn" type="button">Proses &amp; Isi Form</button></div>
+        <div id="bmMsg"></div>
+      </div>
+
+      <div class="card purple">
+        <h3>📥 Impor CSV (Shopee Affiliate &amp; lainnya)</h3>
+        <p style="font-weight:600">Upload file .csv — delimiter koma / titik-koma / tab, header fleksibel Bahasa Indonesia / Inggris. Cek preview dulu, baru impor.</p>
+        <div class="row">
+          <div><label for="csvFile">File CSV</label><input id="csvFile" type="file" accept=".csv,text/csv"></div>
+          <div class="narrow"><button class="btn white" id="csvTemplateBtn" type="button">Unduh Template CSV</button></div>
+          <div class="narrow"><button class="btn dark" id="csvImportBtn" type="button" disabled>Impor Sekarang</button></div>
+        </div>
+        <div id="csvMsg"></div>
+        <div class="overflow" id="csvPreview"></div>
+      </div>
+
+      <div class="card lime">
+        <h3>🧾 Form Produk</h3>
+        <form id="productForm">
+          <div class="row">
+            <div style="flex:2"><label for="fName">Nama produk *</label><input id="fName" required></div>
+            <div><label for="fPlatform">Platform *</label>
+              <select id="fPlatform"><option value="shopee">Shopee</option><option value="tiktok">TikTok Shop</option><option value="tokopedia">Tokopedia</option></select></div>
+          </div>
+          <div class="row">
+            <div><label for="fPrice">Harga jual (Rp)</label><input id="fPrice" type="number" min="0" step="any"></div>
+            <div><label for="fOriginal">Harga coret (Rp)</label><input id="fOriginal" type="number" min="0" step="any"></div>
+            <div><label for="fCommission">Komisi %</label><input id="fCommission" type="number" min="0" step="any"></div>
+          </div>
+          <div class="row">
+            <div><label for="fImage">URL foto</label><input id="fImage"></div>
+            <div><label for="fVideo">URL video</label><input id="fVideo"></div>
+          </div>
+          <div class="row">
+            <div><label for="fCategory">Kategori</label><input id="fCategory"></div>
+            <div><label for="fRating">Rating</label><input id="fRating" type="number" min="0" max="5" step="any"></div>
+            <div><label for="fSold">Terjual</label><input id="fSold" type="number" min="0"></div>
+            <div><label for="fStock">Stok</label><input id="fStock" type="number" min="0"></div>
+          </div>
+          <label for="fDesc">Deskripsi</label><textarea id="fDesc" rows="3"></textarea>
+          <div class="row">
+            <div><label for="fSource">Link sumber produk</label><input id="fSource"></div>
+            <div><label for="fAffiliate">Link affiliate (kosong = dibuat dari link sumber + UTM)</label><input id="fAffiliate"></div>
+          </div>
+          <div class="row">
+            <div><label for="fClicks">Klik (catat manual)</label><input id="fClicks" type="number" min="0" value="0"></div>
+            <div><label for="fOrders">Order (catat manual)</label><input id="fOrders" type="number" min="0" value="0"></div>
+            <div><label for="fEarned">Komisi didapat (Rp)</label><input id="fEarned" type="number" min="0" step="any" value="0"></div>
+          </div>
+          <div style="margin-top:12px"><button class="btn dark" type="submit">💾 Simpan Produk</button></div>
+          <div id="formMsg"></div>
+        </form>
+      </div>
+
+      <h3 style="margin:18px 0 10px">🗂️ Produk Saya</h3>
+      <div class="grid cards" id="productGrid"></div>
+      <p id="productEmpty" class="hidden" style="font-weight:700">Belum ada produk yang cocok. Tambahkan lewat ekstrak, bookmarklet, CSV, atau form di atas.</p>
+    </div>
+
+    <!-- KONTEN -->
+    <div class="view hidden" id="view-konten">
+      <div class="section-title"><h2>Generator Konten AI</h2><p>Pilih produk, buat caption, hook 3 detik, script 30 detik &amp; CTA Bahasa Indonesia.</p></div>
+      <div class="card cyan">
+        <div class="row">
+          <div><label for="contentProduct">Produk</label><select id="contentProduct"></select></div>
+          <div class="narrow"><button class="btn dark" id="genBtn" type="button">✨ Buat Konten</button></div>
+        </div>
+        <div id="genMsg"></div>
+      </div>
+      <div class="grid cards" id="contentGrid" style="grid-template-columns:1fr"></div>
+    </div>
+
+    <!-- POSTING -->
+    <div class="view hidden" id="view-posting">
+      <div class="section-title"><h2>Posting ke Media Sosial</h2><p>Preview berdampingan untuk X, Threads &amp; Facebook. Tekan tombol platform untuk membuka composer resminya dengan teks terisi — kamu tekan Post di sana.</p></div>
+      <div class="card lime">
+        <div class="row">
+          <div><label for="postProduct">Produk</label><select id="postProduct"></select></div>
+        </div>
+        <label for="postText">Teks posting (pakai caption dari Konten AI atau tulis sendiri)</label>
+        <textarea id="postText" rows="4" placeholder="Tulis teks posting… link affiliate ditambahkan otomatis di preview."></textarea>
+        <div id="postMsg"></div>
+      </div>
+      <div class="grid cards" id="postPreview"></div>
+      <h3 style="margin:18px 0 10px">📋 Draft &amp; Riwayat Posting</h3>
+      <div class="grid cards" id="postGrid" style="grid-template-columns:1fr"></div>
+    </div>
+
+    <!-- JADWAL -->
+    <div class="view hidden" id="view-jadwal">
+      <div class="section-title"><h2>Jadwal Posting</h2><p>Catat jadwal posting per platform. Prime-time umum: 11.00–13.00 &amp; 19.00–21.00 WIB.</p></div>
+      <div class="card yellow">
+        <form id="scheduleForm">
+          <div class="row">
+            <div><label for="sProduct">Produk</label><select id="sProduct"></select></div>
+            <div><label for="sPlatform">Platform posting</label>
+              <select id="sPlatform"><option value="x">X</option><option value="threads">Threads</option><option value="facebook">Facebook</option><option value="tiktok">TikTok</option></select></div>
+            <div><label for="sAt">Tanggal &amp; jam</label><input id="sAt" type="datetime-local" required></div>
+            <div><label for="sNote">Catatan</label><input id="sNote"></div>
+            <div class="narrow"><button class="btn dark" type="submit">+ Jadwalkan</button></div>
+          </div>
+          <div id="schedMsg"></div>
+        </form>
+      </div>
+      <div class="grid cards" id="scheduleGrid" style="grid-template-columns:1fr"></div>
+    </div>
+
+    <!-- AUTOMASI -->
+    <div class="view hidden" id="view-automasi">
+      <div class="section-title"><h2>Automasi — 5 Template Workflow</h2><p>Tiap template: ekstrak terverifikasi → konten AI → 3 draft posting. Jalankan, lalu tekan Post di composer resmi tiap platform.</p></div>
+      <div class="grid cards" id="wfGrid"></div>
+      <div class="card dark hidden" id="wfResultCard"><h3>📣 Hasil Workflow</h3><div id="wfResult" style="margin-top:8px"></div></div>
+    </div>
+
+    <footer>Web Automasi Affiliate — versi Cloudflare (Workers + D1). Versi pribadi di Muse tetap jadi cadanganmu.</footer>
+  </section>
+</div>
+
+<nav class="bottom" id="bottomNav"></nav>
+
+<script>
+"use strict";
+/* ================= helpers ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rp=n=>{n=Number(n)||0;return "Rp"+n.toLocaleString("id-ID")};
+const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
+const token=()=>localStorage.getItem("aff_token")||"";
+async function api(path,opts={}){
+  const res=await fetch(path,{method:opts.method||"GET",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token()},body:opts.body?JSON.stringify(opts.body):undefined});
+  let data={}; try{data=await res.json()}catch(e){}
+  if(!res.ok) throw new Error(data.error||data.message||("Gagal ("+res.status+")"));
+  return data;
+}
+function msg(el,kind,text){el.innerHTML=text?('<div class="msg '+(kind||"")+'">'+esc(text)+"</div>"):""}
+function platName(p){return {shopee:"Shopee",tiktok:"TikTok Shop",tokopedia:"Tokopedia"}[p]||p||"-"}
+function platClass(p){return {shopee:"shopee",tiktok:"tiktok",tokopedia:"tokopedia"}[p]||""}
+function withUtm(link,platform){ if(!link) return ""; try{const u=new URL(link);u.searchParams.set("utm_source",platform||"affiliate");u.searchParams.set("utm_medium","affiliate");u.searchParams.set("utm_campaign","pegboard");return u.toString()}catch(e){return link} }
+function composerUrl(platform,text,link){
+  const full=(text?text+" ":"")+(link||"");
+  if(platform==="x") return "https://twitter.com/intent/tweet?text="+encodeURIComponent(full.slice(0,280));
+  if(platform==="threads") return "https://www.threads.net/intent/post?text="+encodeURIComponent(full);
+  if(platform==="facebook") return "https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(link||"")+"&quote="+encodeURIComponent(text||"");
+  return "#";
+}
+function previewText(platform,base,link){ const full=(base?base+" ":"")+(link||""); return platform==="x"?full.slice(0,280):full; }
+
+/* ================= state ================= */
+let S={products:[],contents:[],posts:[],schedules:[],stats:null,wizExtract:null,wizProduct:null,wizContent:null,csvRows:[]};
+const postedProductIds=()=>new Set(S.posts.filter(p=>p.status==="shared").map(p=>String(p.productId)));
+
+/* ================= auth ================= */
+let authMode="login";
+$("authToggle").addEventListener("click",()=>{
+  authMode=authMode==="login"?"register":"login";
+  $("authTitle").textContent=authMode==="login"?"🔐 Login":"📝 Daftar Akun";
+  $("authSubmit").textContent=authMode==="login"?"Login":"Daftar";
+  $("authToggle").textContent=authMode==="login"?"Belum punya akun? Daftar":"Sudah punya akun? Login";
+  msg($("authMsg"),"","");
+});
+$("authForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{
+    const d=await api("/api/"+authMode,{method:"POST",body:{username:$("authUser").value.trim(),password:$("authPass").value}});
+    localStorage.setItem("aff_token",d.token); localStorage.setItem("aff_user",d.username||$("authUser").value.trim());
+    enterApp();
+  }catch(err){ msg($("authMsg"),"err",err.message); }
+});
+$("logoutBtn").addEventListener("click",async()=>{
+  try{await api("/api/logout",{method:"POST"})}catch(e){}
+  localStorage.removeItem("aff_token"); localStorage.removeItem("aff_user"); location.reload();
+});
+async function enterApp(){
+  $("authView").classList.add("hidden"); $("appView").classList.remove("hidden");
+  $("userChip").classList.remove("hidden"); $("logoutBtn").classList.remove("hidden");
+  $("userName").textContent=localStorage.getItem("aff_user")||"";
+  buildNav(); await loadAll();
+}
+
+/* ================= nav ================= */
+const TABS=[["dashboard","🏠","Dashboard"],["cepat","⚡","Mulai Cepat"],["produk","🛍️","Produk"],["konten","✨","Konten"],["posting","📣","Posting"],["jadwal","🗓️","Jadwal"],["automasi","🤖","Automasi"]];
+function buildNav(){
+  $("tabNav").innerHTML=TABS.map(([k,ic,lb])=>'<button type="button" data-tab="'+k+'" class="'+(k==="dashboard"?"active":"")+'">'+ic+" "+lb+"</button>").join("");
+  $("bottomNav").innerHTML=TABS.map(([k,ic,lb])=>{
+    if(k==="cepat") return '<button type="button" data-tab="cepat" class="plus" title="Mulai Cepat">＋</button>';
+    return '<button type="button" data-tab="'+k+'"><span class="ic">'+ic+'</span>'+lb+"</button>";
+  }).join("");
+  document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+}
+function showTab(k){
+  document.querySelectorAll(".view").forEach(v=>v.classList.add("hidden"));
+  $("view-"+k).classList.remove("hidden");
+  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===k));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ================= load ================= */
+async function loadAll(){
+  const [p,c,po,sc,st]=await Promise.all([
+    api("/api/products").catch(()=>({items:[]})),
+    api("/api/contents").catch(()=>({items:[]})),
+    api("/api/posts").catch(()=>({items:[]})),
+    api("/api/schedules").catch(()=>({items:[]})),
+    api("/api/stats").catch(()=>null)
+  ]);
+  S.products=p.items||[]; S.contents=c.items||[]; S.posts=po.items||[]; S.schedules=sc.items||[]; S.stats=st;
+  renderDashboard(); renderProducts(); renderProductSelects(); renderContents(); renderPosts(); renderSchedules();
+}
+
+/* ================= dashboard ================= */
+function renderDashboard(){
+  const st=S.stats||{}; const posted=postedProductIds();
+  const unposted=S.products.filter(p=>!posted.has(String(p.id)));
+  const today=new Date().toDateString();
+  const todaySched=S.schedules.filter(s=>new Date(s.scheduledAt).toDateString()===today);
+  $("focusToday").innerHTML=
+    "<p>🛍️ Produk belum diposting: <b class='mono'>"+unposted.length+"</b>"+(unposted[0]?" — mulai dari <b>"+esc(unposted[0].name)+"</b>":"")+"</p>"+
+    "<p>🗓️ Jadwal hari ini: <b class='mono'>"+todaySched.length+"</b>"+todaySched.map(s=>" — "+esc(s.platform)+" "+esc(new Date(s.scheduledAt).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}))).join("")+"</p>"+
+    "<p>🤖 Workflow siap jalan: <b>5 template</b> di tab Automasi.</p>";
+  const hasP=S.products.length>0, hasW=S.posts.length>0||S.contents.length>0, hasPost=S.posts.some(p=>p.status==="shared");
+  $("startChecklist").innerHTML=
+    '<li class="'+(hasP?"done":"todo")+'">Tambah / ekstrak produk pertama'+(hasP?"":" — ke tab Produk atau Mulai Cepat")+"</li>"+
+    '<li class="'+(hasW?"done":"todo")+'">Buat konten / jalankan workflow pertama</li>'+
+    '<li class="'+(hasPost?"done":"todo")+'">Posting pertama ke X / Threads / Facebook</li>';
+  const kpis=[
+    ["🛍️ Produk",st.productCount??S.products.length,"cyan"],
+    ["👆 Total Klik",st.totalClicks??S.products.reduce((a,p)=>a+(+p.clicks||0),0),"lime"],
+    ["🧾 Total Order",st.totalOrders??S.products.reduce((a,p)=>a+(+p.orders||0),0),"yellow"],
+    ["💰 Komisi (Rp)",rp(st.totalCommission??S.products.reduce((a,p)=>a+(+p.commissionEarned||0),0)),"pink"],
+    ["📣 Posting",st.postCount??S.posts.length,"purple"],
+    ["🗓️ Jadwal",st.scheduleCount??S.schedules.length,"cyan"]
+  ];
+  $("kpiGrid").innerHTML=kpis.map(([lb,v,cl])=>'<div class="card '+cl+'" style="margin:0"><div class="kpi-label">'+lb+'</div><div class="kpi-num mono">'+esc(v)+"</div></div>").join("");
+}
+
+/* ================= extract checklist ================= */
+function checkListHtml(ex){
+  if(!ex) return "";
+  const rows=[
+    ["Link final",ex.finalUrl||ex.sourceUrl||ex.affiliateLink],
+    ["Nama produk",ex.name],
+    ["Harga"+(ex.priceSource?" (sumber: "+ex.priceSource+")":""),ex.price?rp(ex.price):""],
+    ["Harga coret",ex.originalPrice?rp(ex.originalPrice):""],
+    ["Foto produk"+(Array.isArray(ex.gallery)?" — galeri "+ex.gallery.length+" foto":""),ex.imageUrl],
+    ["Deskripsi",ex.description],
+    ["Kategori",ex.category],
+    ["Rating",ex.rating],["Terjual",ex.sold],["Stok",ex.stock]
+  ];
+  let h=rows.map(([lb,v])=>'<li class="'+(v?'done':'miss')+'">'+esc(lb)+": <b>"+esc(v||"belum terbaca")+"</b></li>").join("");
+  if(Array.isArray(ex.missing)&&ex.missing.length) h+='<li class="miss">Belum terbaca: '+esc(ex.missing.join(", "))+" — isi manual persis seperti di marketplace, jangan ditebak.</li>";
+  return h;
+}
+async function doExtract(url){
+  return await api("/api/extract",{method:"POST",body:{url:url.trim()}});
+}
+function fillForm(ex){
+  if(!ex) return;
+  if(ex.name) $("fName").value=ex.name;
+  if(ex.platform) $("fPlatform").value=ex.platform;
+  if(ex.price) $("fPrice").value=ex.price;
+  if(ex.originalPrice) $("fOriginal").value=ex.originalPrice;
+  if(ex.imageUrl) $("fImage").value=ex.imageUrl;
+  if(ex.description) $("fDesc").value=ex.description;
+  if(ex.category) $("fCategory").value=ex.category;
+  if(ex.rating) $("fRating").value=ex.rating;
+  if(ex.sold) $("fSold").value=ex.sold;
+  if(ex.stock) $("fStock").value=ex.stock;
+  const src=ex.finalUrl||ex.sourceUrl||"";
+  if(src) $("fSource").value=src;
+  if(ex.affiliateLink) $("fAffiliate").value=ex.affiliateLink;
+}
+$("extBtn").addEventListener("click",async()=>{
+  const url=$("extUrl").value.trim(); if(!url) return msg($("extMsg"),"err","Tempel link produk dulu.");
+  msg($("extMsg"),"",""); $("extBtn").disabled=true; $("extBtn").textContent="Mengekstrak…";
+  try{
+    const ex=await doExtract(url); fillForm(ex);
+    $("extCheck").classList.remove("hidden"); $("extCheckList").innerHTML=checkListHtml(ex);
+    msg($("extMsg"),"ok","Ekstrak selesai — form produk sudah terisi. Periksa checklist verifikasinya, lalu simpan.");
+  }catch(err){ $("extCheck").classList.add("hidden"); msg($("extMsg"),"err",err.message+" Coba panel Bookmarklet / Impor CSV di bawah untuk Shopee."); }
+  $("extBtn").disabled=false; $("extBtn").textContent="Ekstrak Data";
+});
+
+/* ================= bookmarklet ================= */
+const BM_CODE="javascript:(function(){try{var d={sourceUrl:location.href,platform:/shopee/.test(location.hostname)?'shopee':/tiktok/.test(location.hostname)?'tiktok':/tokopedia/.test(location.hostname)?'tokopedia':''};var ld=document.querySelector('script[type=\"application/ld+json\"]');if(ld){try{var j=JSON.parse(ld.textContent);var arr=Array.isArray(j)?j:[j];for(var i=0;i<arr.length;i++){var o=arr[i];if(o&&o.name){d.name=o.name;if(o.image)d.imageUrl=Array.isArray(o.image)?o.image[0]:o.image;if(o.description)d.description=o.description;if(o.offers){var of=Array.isArray(o.offers)?o.offers[0]:o.offers;if(of&&of.price)d.price=Number(of.price)}break}}}catch(e){}}var og=function(p){var m=document.querySelector('meta[property=\"'+p+'\"]');return m?m.getAttribute('content'):''};if(!d.name)d.name=og('og:title');if(!d.imageUrl)d.imageUrl=og('og:image');if(!d.description)d.description=og('og:description');if(!d.price){var t=document.body.innerText.match(/Rp\\s?[\\d.]{4,}/);if(t)d.price=Number(t[0].replace(/[^\\d]/g,''))}navigator.clipboard.writeText(JSON.stringify(d)).then(function(){alert('Data produk tersalin! Tempel di Web Automasi Affiliate.')},function(){prompt('Salin JSON ini:',JSON.stringify(d))})}catch(e){alert('Gagal: '+e.message)}})()";
+$("bookmarkletLink").href=BM_CODE;
+$("bmCopyBtn").addEventListener("click",async()=>{ try{await navigator.clipboard.writeText(BM_CODE); msg($("bmMsg"),"ok","Kode bookmarklet tersalin — buat bookmark baru di browser dan tempel kode ini sebagai URL-nya.");}catch(e){ msg($("bmMsg"),"err","Gagal menyalin otomatis. Seret tombol bookmarklet ke bookmark bar sebagai gantinya."); }});
+$("bmApplyBtn").addEventListener("click",()=>{
+  const raw=$("bmPaste").value.trim(); if(!raw) return msg($("bmMsg"),"err","Tempel hasil bookmarklet dulu.");
+  try{
+    const d=JSON.parse(raw); fillForm(d);
+    $("extCheck").classList.remove("hidden"); $("extCheckList").innerHTML=checkListHtml(d);
+    msg($("bmMsg"),"ok","Data dari browsermu diterima — form terisi. Periksa checklist, lalu simpan produk.");
+    showTab("produk");
+  }catch(e){ msg($("bmMsg"),"err","JSON tidak valid — pastikan menyalin seluruh hasil bookmarklet."); }
+});
+
+/* ================= CSV import ================= */
+$("csvTemplateBtn").addEventListener("click",()=>{
+  const csv="nama,platform,harga,harga_coret,komisi_persen,link_produk,link_affiliate,foto,kategori,deskripsi\nContoh Serum,shopee,99000,129000,10,https://shopee.co.id/produk,https://shope.ee/contoh,https://example.com/foto.jpg,Skincare,Deskripsi produk\n";
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="template-produk.csv"; a.click(); URL.revokeObjectURL(a.href);
+});
+function parseCsv(text){
+  const first=text.split(/\r?\n/)[0]||"";
+  const delim=first.includes(";")?";":first.includes("\t")?"\t":",";
+  const rows=[]; let row=[],cur="",q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++} else q=false } else cur+=c }
+    else if(c==='"') q=true;
+    else if(c===delim){row.push(cur);cur=""}
+    else if(c==="\n"||c==="\r"){ if(c==="\r"&&text[i+1]==="\n")i++; row.push(cur);cur=""; if(row.length>1||row[0].trim())rows.push(row); row=[] }
+    else cur+=c;
+  }
+  row.push(cur); if(row.length>1||row[0].trim())rows.push(row);
+  return rows;
+}
+const HEADMAP={name:["nama","name","nama produk","produk","title","judul"],platform:["platform","marketplace"],price:["harga","price","harga jual"],originalPrice:["harga coret","harga_coret","originalprice","harga normal"],commission:["komisi_persen","komisi","commission","komisi %"],sourceUrl:["link_produk","link produk","sourceurl","url","link"],affiliateLink:["link_affiliate","link affiliate","affiliatelink"],imageUrl:["foto","image","imageurl","gambar","url foto"],category:["kategori","category"],description:["deskripsi","description"],videoUrl:["video","videourl","url video"]};
+$("csvFile").addEventListener("change",async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const text=await f.text(); const rows=parseCsv(text);
+  if(rows.length<2){ S.csvRows=[]; $("csvImportBtn").disabled=true; return msg($("csvMsg"),"err","CSV kosong / tidak ada baris data."); }
+  const headers=rows[0].map(h=>h.trim().toLowerCase()); const idx={};
+  for(const key in HEADMAP){ idx[key]=headers.findIndex(h=>HEADMAP[key].includes(h)); }
+  S.csvRows=rows.slice(1).filter(r=>r.some(c=>c.trim())).map(r=>{
+    const g=k=>idx[k]>=0?(r[idx[k]]||"").trim():"";
+    const src=g("sourceUrl"), aff=g("affiliateLink");
+    let platform=g("platform").toLowerCase();
+    if(!platform){ const l=(src+" "+aff).toLowerCase(); platform=l.includes("shopee")||l.includes("shope.ee")?"shopee":l.includes("tiktok")?"tiktok":l.includes("tokopedia")?"tokopedia":"shopee"; }
+    if(platform.includes("tiktok"))platform="tiktok"; else if(platform.includes("tokopedia"))platform="tokopedia"; else if(platform.includes("shopee"))platform="shopee";
+    return {name:g("name"),platform,price:num(g("price")),originalPrice:num(g("originalPrice")),commission:num(g("commission")),imageUrl:g("imageUrl"),videoUrl:g("videoUrl"),description:g("description"),category:g("category"),affiliateLink:aff||src,sourceUrl:src||aff};
+  });
+  const valid=S.csvRows.filter(r=>r.name);
+  $("csvPreview").innerHTML='<div class="overflow"><table><tr><th>Status</th><th>Nama</th><th>Platform</th><th>Harga</th><th>Link</th></tr>'+
+    S.csvRows.map(r=>"<tr><td>"+(r.name?"✅ valid":"❌ nama kosong")+"</td><td>"+esc(r.name||"-")+"</td><td>"+esc(platName(r.platform))+"</td><td class='mono'>"+(r.price?rp(r.price):"-")+"</td><td>"+esc(r.affiliateLink||"-")+"</td></tr>").join("")+"</table></div>";
+  $("csvImportBtn").disabled=valid.length===0;
+  msg($("csvMsg"),"",S.csvRows.length+" baris terbaca, "+valid.length+" valid. Klik Impor Sekarang untuk mengirim yang valid.");
+});
+$("csvImportBtn").addEventListener("click",async()=>{
+  const items=S.csvRows.filter(r=>r.name); if(!items.length) return;
+  try{
+    const d=await api("/api/products/bulk",{method:"POST",body:{items}});
+    msg($("csvMsg"),"ok","Impor selesai — terimpor: "+(d.imported??0)+", dilewati (duplikat): "+(d.skipped??0)+", gagal: "+(d.failed??0)+".");
+    await loadAll();
+  }catch(err){ msg($("csvMsg"),"err",err.message); }
+});
+
+/* ================= products ================= */
+$("productForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const src=$("fSource").value.trim();
+  const item={name:$("fName").value.trim(),platform:$("fPlatform").value,price:num($("fPrice").value),originalPrice:num($("fOriginal").value),commission:num($("fCommission").value),imageUrl:$("fImage").value.trim(),videoUrl:$("fVideo").value.trim(),description:$("fDesc").value.trim(),category:$("fCategory").value.trim(),rating:num($("fRating").value),sold:num($("fSold").value),stock:num($("fStock").value),affiliateLink:$("fAffiliate").value.trim()||withUtm(src,$("fPlatform").value),sourceUrl:src,clicks:num($("fClicks").value),orders:num($("fOrders").value),commissionEarned:num($("fEarned").value)};
+  if(!item.name) return msg($("formMsg"),"err","Nama produk wajib diisi.");
+  if(S.products.some(p=>(p.affiliateLink&&p.affiliateLink===item.affiliateLink&&item.affiliateLink)||(p.sourceUrl&&src&&p.sourceUrl===src)))
+    if(!confirm("Link ini sepertinya sudah pernah disimpan (duplikat). Tetap simpan?")) return;
+  try{
+    await api("/api/products",{method:"POST",body:item});
+    msg($("formMsg"),"ok","Produk tersimpan."); e.target.reset(); $("fClicks").value=0;$("fOrders").value=0;$("fEarned").value=0;
+    await loadAll();
+  }catch(err){ msg($("formMsg"),"err",err.message); }
+});
+["searchInput","filterPlatform","filterStatus"].forEach(id=>$(id).addEventListener("input",renderProducts));
+function renderProducts(){
+  const q=($("searchInput").value||"").toLowerCase(), fp=$("filterPlatform").value, fs=$("filterStatus").value, posted=postedProductIds();
+  const list=S.products.filter(p=>(!q||(p.name||"").toLowerCase().includes(q))&&(!fp||p.platform===fp)&&(!fs||(fs==="sudah"?posted.has(String(p.id)):!posted.has(String(p.id)))));
+  $("productEmpty").classList.toggle("hidden",list.length>0);
+  $("productGrid").innerHTML=list.map(p=>{
+    const score=Math.min(100,Math.round((+p.rating||0)*10+(+p.commission||0)*2+Math.min(30,(+p.sold||0)/100)));
+    return '<div class="card" style="margin:0">'+
+    (p.imageUrl?'<img class="prod" src="'+esc(p.imageUrl)+'" alt="" onerror="this.style.display=\'none\'">':"")+
+    '<div style="margin:10px 0 6px"><span class="tag '+platClass(p.platform)+'">'+esc(platName(p.platform))+'</span> '+(posted.has(String(p.id))?'<span class="tag">✅ Sudah diposting</span>':'<span class="tag">Belum diposting</span>')+"</div>"+
+    "<h3 style='text-transform:none'>"+esc(p.name)+"</h3>"+
+    '<div style="margin:6px 0"><span class="price mono">'+rp(p.price)+"</span> "+(p.originalPrice&&+p.originalPrice>+p.price?'<span class="strike mono">'+rp(p.originalPrice)+"</span>":"")+"</div>"+
+    '<p style="font-weight:600;margin:4px 0">Komisi: <span class="mono">'+esc(p.commission||0)+'%</span> • Skor Potensi: <span class="mono">'+score+'</span><br>Rating: <span class="mono">'+esc(p.rating||"-")+'</span> • Terjual: <span class="mono">'+esc(p.sold||0)+'</span> • Klik: <span class="mono">'+esc(p.clicks||0)+'</span> • Order: <span class="mono">'+esc(p.orders||0)+"</span></p>"+
+    (p.description?'<p style="font-size:.9rem">'+esc(String(p.description).slice(0,160))+"</p>":"")+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+
+    '<button class="btn small cyan" type="button" data-copy="'+esc(p.affiliateLink||p.sourceUrl||"")+'">🔗 Salin Link</button>'+
+    '<button class="btn small pink" type="button" data-del="'+esc(p.id)+'">🗑️ Hapus</button></div></div>';
+  }).join("");
+  $("productGrid").querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{ try{await navigator.clipboard.writeText(b.dataset.copy); b.textContent="✅ Tersalin"; setTimeout(()=>b.textContent="🔗 Salin Link",1500);}catch(e){} }));
+  $("productGrid").querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",async()=>{ if(!confirm("Hapus produk ini?"))return; try{await api("/api/products/"+b.dataset.del,{method:"DELETE"}); await loadAll();}catch(err){alert(err.message)} }));
+}
+function renderProductSelects(){
+  const opts=S.products.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+" ("+esc(platName(p.platform))+")</option>").join("");
+  ["contentProduct","postProduct","sProduct"].forEach(id=>{ const el=$(id); const cur=el.value; el.innerHTML=opts||'<option value="">— belum ada produk —</option>'; if(cur) el.value=cur; });
+  renderPostPreview();
+}
+function productById(id){ return S.products.find(p=>String(p.id)===String(id)); }
+
+/* ================= wizard ================= */
+$("wizExtractBtn").addEventListener("click",async()=>{
+  const url=$("wizUrl").value.trim(); if(!url) return msg($("wizMsg"),"err","Tempel link produk dulu.");
+  $("wizExtractBtn").disabled=true;
+  try{
+    const ex=await doExtract(url); S.wizExtract=ex;
+    $("wizCheck").classList.remove("hidden"); $("wizCheckList").innerHTML=checkListHtml(ex);
+    $("wizGenerateBtn").disabled=false;
+    msg($("wizMsg"),"ok","Ekstrak selesai dari link itu — cek checklist verifikasinya di bawah.");
+  }catch(err){ msg($("wizMsg"),"err",err.message+" Untuk Shopee, pakai bookmarklet / impor CSV di tab Produk."); }
+  $("wizExtractBtn").disabled=false;
+});
+$("wizGenerateBtn").addEventListener("click",async()=>{
+  const ex=S.wizExtract; if(!ex) return;
+  $("wizGenerateBtn").disabled=true;
+  try{
+    const saved=await api("/api/products",{method:"POST",body:{name:ex.name||"Produk",platform:ex.platform||"shopee",price:ex.price||0,originalPrice:ex.originalPrice||0,imageUrl:ex.imageUrl||"",description:ex.description||"",category:ex.category||"",rating:ex.rating||0,sold:ex.sold||0,stock:ex.stock||0,affiliateLink:ex.affiliateLink||withUtm(ex.finalUrl||$("wizUrl").value.trim(),ex.platform),sourceUrl:ex.finalUrl||$("wizUrl").value.trim()}});
+    S.wizProduct=saved.item||saved; await loadAll();
+    const gen=await api("/api/generate",{method:"POST",body:{productId:S.wizProduct.id}});
+    S.wizContent=gen.item||gen;
+    $("wizContent").innerHTML="<pre>"+esc([S.wizContent.caption,"", "🎬 Hook: "+(S.wizContent.hook||""),"🎥 Script: "+(S.wizContent.script||""),"👉 CTA: "+(S.wizContent.cta||"")].join("\n"))+"</pre>";
+    $("wizPostBtn").disabled=false; renderWizPreview();
+  }catch(err){ msg($("wizMsg"),"err",err.message); }
+  $("wizGenerateBtn").disabled=false;
+});
+function wizBaseText(){ const c=S.wizContent; const p=S.wizProduct; if(!c||!p) return ""; return (c.caption||"")+" "+(c.cta||""); }
+function renderWizPreview(){
+  const p=S.wizProduct; if(!p) return;
+  const base=wizBaseText(), link=p.affiliateLink||p.sourceUrl||"";
+  $("wizPreview").innerHTML=["x","threads","facebook"].map(pl=>{
+    const t=previewText(pl,base,link);
+    return '<div class="card" style="margin:0 0 12px"><h4 style="margin:0;text-transform:uppercase">'+({x:"𝕏 — X",threads:"🧵 Threads",facebook:"📘 Facebook"})[pl]+'</h4><pre>'+esc(t)+'</pre><p class="progress mono">'+t.length+(pl==="x"?" / 280":"")+' karakter</p><a class="btn small dark" target="_blank" rel="noopener" href="'+esc(composerUrl(pl,base,link))+'">Buka Composer &amp; Post</a></div>';
+  }).join("");
+}
+$("wizPostBtn").addEventListener("click",async()=>{
+  const p=S.wizProduct; if(!p) return;
+  try{
+    for(const pl of ["x","threads","facebook"]) await api("/api/posts",{method:"POST",body:{productId:p.id,platform:pl,text:wizBaseText()}});
+    msg($("wizPostMsg"),"ok","3 draft posting dibuat di tab Posting. Buka composer tiap platform dari preview di atas, lalu tekan Post di sana.");
+    await loadAll();
+  }catch(err){ msg($("wizPostMsg"),"err",err.message); }
+});
+
+/* ================= contents ================= */
+$("genBtn").addEventListener("click",async()=>{
+  const pid=$("contentProduct").value; if(!pid) return msg($("genMsg"),"err","Tambah produk dulu di tab Produk.");
+  $("genBtn").disabled=true;
+  try{ await api("/api/generate",{method:"POST",body:{productId:pid}}); msg($("genMsg"),"ok","Konten baru dibuat."); await loadAll(); }
+  catch(err){ msg($("genMsg"),"err",err.message); }
+  $("genBtn").disabled=false;
+});
+function renderContents(){
+  $("contentGrid").innerHTML=S.contents.map(c=>{
+    const p=productById(c.productId);
+    return '<div class="card cyan" style="margin:0"><h3 style="text-transform:none">'+esc(p?p.name:"Produk")+'</h3><pre>'+esc([c.caption||"","","🎬 Hook: "+(c.hook||""),"🎥 Script 30 detik: "+(c.script||""),"👉 CTA: "+(c.cta||"")].join("\n"))+"</pre></div>";
+  }).join("")||'<p style="font-weight:700">Belum ada konten. Pilih produk lalu klik Buat Konten.</p>';
+}
+
+/* ================= posts ================= */
+$("postProduct").addEventListener("change",renderPostPreview);
+$("postText").addEventListener("input",renderPostPreview);
+function renderPostPreview(){
+  const el=$("postPreview"); if(!el) return;
+  const p=productById($("postProduct").value);
+  if(!p){ el.innerHTML='<div class="card" style="margin:0"><b>Belum ada produk.</b></div>'; return; }
+  const base=$("postText").value.trim()||("Cek "+p.name+" — harga "+rp(p.price)+". Recommended! 👇");
+  const link=p.affiliateLink||p.sourceUrl||"";
+  el.innerHTML=["x","threads","facebook"].map(pl=>{
+    const t=previewText(pl,base,link);
+    return '<div class="card '+(pl==="x"?"cyan":pl==="threads"?"yellow":"pink")+'" style="margin:0"><h3>'+({x:"𝕏 X",threads:"🧵 Threads",facebook:"📘 Facebook"})[pl]+'</h3><pre>'+esc(t)+'</pre><p class="progress mono">'+t.length+(pl==="x"?" / 280":"")+' karakter</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small dark" type="button" data-makepost="'+pl+'">Buat Draft</button><a class="btn small white" target="_blank" rel="noopener" href="'+esc(composerUrl(pl,base,link))+'">Buka Composer</a></div></div>';
+  }).join("");
+  el.querySelectorAll("[data-makepost]").forEach(b=>b.addEventListener("click",async()=>{
+    try{ await api("/api/posts",{method:"POST",body:{productId:p.id,platform:b.dataset.makepost,text:base}}); msg($("postMsg"),"ok","Draft "+b.dataset.makepost+" dibuat."); await loadAll(); }
+    catch(err){ msg($("postMsg"),"err",err.message); }
+  }));
+}
+function renderPosts(){
+  $("postGrid").innerHTML=S.posts.map(po=>{
+    const p=productById(po.productId); const link=p?(p.affiliateLink||p.sourceUrl||""):"";
+    const t=previewText(po.platform,po.text||"",link);
+    return '<div class="card" style="margin:0"><div><span class="tag">'+esc(po.platform)+'</span> <span class="tag">'+esc(po.status||"draft")+'</span></div><h3 style="text-transform:none;margin-top:8px">'+esc(p?p.name:"Produk")+'</h3><pre>'+esc(t)+'</pre><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn small dark" target="_blank" rel="noopener" href="'+esc(composerUrl(po.platform,po.text||"",link))+'">Buka Composer &amp; Post</a>'+(po.status!=="shared"?'<button class="btn small" type="button" data-shared="'+esc(po.id)+'">✅ Tandai Sudah Diposting</button>':"")+"</div></div>";
+  }).join("")||'<p style="font-weight:700">Belum ada draft posting.</p>';
+  $("postGrid").querySelectorAll("[data-shared]").forEach(b=>b.addEventListener("click",async()=>{ try{await api("/api/posts/"+b.dataset.shared,{method:"PATCH",body:{status:"shared"}}); await loadAll();}catch(err){alert(err.message)} }));
+}
+
+/* ================= schedules ================= */
+$("scheduleForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const pid=$("sProduct").value; if(!pid) return msg($("schedMsg"),"err","Tambah produk dulu.");
+  try{
+    await api("/api/schedules",{method:"POST",body:{productId:pid,platform:$("sPlatform").value,scheduledAt:new Date($("sAt").value).toISOString(),note:$("sNote").value.trim()}});
+    msg($("schedMsg"),"ok","Jadwal ditambahkan."); await loadAll();
+  }catch(err){ msg($("schedMsg"),"err",err.message); }
+});
+function renderSchedules(){
+  const list=[...S.schedules].sort((a,b)=>new Date(a.scheduledAt)-new Date(b.scheduledAt));
+  $("scheduleGrid").innerHTML=list.map(s=>{
+    const p=productById(s.productId); const d=new Date(s.scheduledAt);
+    return '<div class="card yellow" style="margin:0"><span class="tag">'+esc(s.platform)+'</span> <b class="mono">'+esc(d.toLocaleString("id-ID"))+'</b><h3 style="text-transform:none;margin-top:8px">'+esc(p?p.name:"Produk")+"</h3>"+(s.note?'<p style="font-weight:600">'+esc(s.note)+"</p>":"")+'<button class="btn small pink" type="button" data-delsched="'+esc(s.id)+'">🗑️ Hapus</button></div>';
+  }).join("")||'<p style="font-weight:700">Belum ada jadwal.</p>';
+  $("scheduleGrid").querySelectorAll("[data-delsched]").forEach(b=>b.addEventListener("click",async()=>{ try{await api("/api/schedules/"+b.dataset.delsched,{method:"DELETE"}); await loadAll();}catch(err){alert(err.message)} }));
+}
+
+/* ================= workflows ================= */
+const WORKFLOWS=[
+ {name:"Produk Baru → Viral 3 Platform",color:"lime",desc:"Produk baru langsung jadi konten untuk semua platform.",steps:["Ekstrak link: harga, foto/video, deskripsi, link affiliate","Verifikasi checklist — field kosong tidak ditebak","Generate caption + hook + script AI","Buat draft X (≤280), Threads & Facebook","Jadwalkan di prime-time terdekat","Catat klik/order/komisi di dashboard"]},
+ {name:"Flash Sale — Harga Coret",color:"cyan",desc:"Manfaatkan diskon & harga coret untuk urgensi posting.",steps:["Ekstrak harga jual + harga coret dari link","Hitung persen diskon untuk hook konten","Generate konten bertema flash sale","Buat 3 draft posting lintas platform","Jadwalkan sebelum promo berakhir","Pantau order & komisi setelah posting"]},
+ {name:"Video Produk — TikTok ke Semua",color:"yellow",desc:"Produk bervideo dari TikTok Shop disebar ke X, Threads & Facebook.",steps:["Ekstrak foto/thumbnail video + link produk","Verifikasi harga sesuai halaman produk","Generate script 30 detik dari deskripsi","Buat 3 draft posting dengan link affiliate","Jadwalkan di jam prime-time video","Catat performa per platform"]},
+ {name:"Kurasi Top Produk Harian",color:"pink",desc:"Produk skor potensi tertinggi diposting ulang tiap hari.",steps:["Pilih produk skor potensi tertinggi","Pakai data terekstrak terakhir (harga & foto terverifikasi)","Generate variasi caption baru","Buat 3 draft posting baru","Jadwalkan untuk hari ini","Bandingkan klik/order dengan posting sebelumnya"]},
+ {name:"Repost Produk Terlaris",color:"purple",desc:"Produk dengan order terbanyak diposting ulang dengan sudut baru.",steps:["Ambil produk order terbanyak dari data tercatat","Verifikasi ulang harga dari link sumber","Generate hook & CTA dengan sudut berbeda","Buat 3 draft posting","Jadwalkan di prime-time berikutnya","Catat hasil repost di dashboard"]}
+];
+$("wfGrid").innerHTML=WORKFLOWS.map((w,i)=>'<div class="card '+w.color+'" style="margin:0"><span class="tag">Template '+(i+1)+'</span><h3 style="margin-top:8px">'+esc(w.name)+'</h3><p style="font-weight:600">'+esc(w.desc)+'</p><p><span class="tag">Harga ✓</span> <span class="tag">Foto/Video ✓</span> <span class="tag">Link Affiliate ✓</span></p><ol class="wf-steps">'+w.steps.map(s=>"<li>"+esc(s)+"</li>").join("")+'</ol><button class="btn dark" type="button" data-run="'+esc(w.name)+'">▶ Jalankan Workflow</button> <span class="progress" id="wfprog-'+i+'"></span></div>').join("");
+$("wfGrid").querySelectorAll("[data-run]").forEach((b,i)=>b.addEventListener("click",async()=>{
+  const prog=$("wfprog-"+i); b.disabled=true; prog.textContent="Menjalankan: Ekstrak → Konten → Draft…";
+  try{
+    const d=await api("/api/workflows/run",{method:"POST",body:{templateName:b.dataset.run}});
+    prog.textContent="Selesai ✓";
+    $("wfResultCard").classList.remove("hidden");
+    let h="<p><b>"+esc(d.message||"Workflow selesai.")+"</b></p>";
+    if(d.content) h+="<pre>"+esc([d.content.caption||"","🎬 "+(d.content.hook||""),"👉 "+(d.content.cta||"")].join("\n"))+"</pre>";
+    if(Array.isArray(d.posts)) h+="<p>Draft dibuat: <b>"+d.posts.map(p=>esc(p.platform)).join(", ")+"</b> — buka tab Posting untuk menekan Post di composer resminya.</p>";
+    if(d.schedule) h+="<p>Jadwal dibuat: <b class='mono'>"+esc(new Date(d.schedule.scheduledAt).toLocaleString("id-ID"))+"</b></p>";
+    $("wfResult").innerHTML=h;
+    await loadAll();
+  }catch(err){ prog.textContent="Gagal"; alert(err.message); }
+  b.disabled=false;
+}));
+
+/* ================= boot ================= */
+(async()=>{
+  if(!token()) return;
+  try{ const me=await api("/api/me"); localStorage.setItem("aff_user",me.username||localStorage.getItem("aff_user")||""); enterApp(); }
+  catch(e){ localStorage.removeItem("aff_token"); }
+})();
+</script>
+</body>
+</html>

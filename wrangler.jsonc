@@ -1,0 +1,8 @@
+{
+  "name": "affiliate-fullstack-fixed",
+  "main": "src/index.ts",
+  "compatibility_date": "2024-12-01",
+  "workers_dev": true,
+  "kv_namespaces": [ { "binding": "KV", "id": "35d87e0429b64b769e82a13d83f7b007" } ],
+  "assets": { "binding": "ASSETS", "directory": "../public" }
+}
