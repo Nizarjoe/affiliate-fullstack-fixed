@@ -446,7 +446,10 @@ function checkListHtml(ex){
     ["Rating",ex.rating],["Terjual",ex.sold],["Stok",ex.stock]
   ];
   let h=rows.map(([lb,v])=>'<li class="'+(v?'done':'miss')+'">'+esc(lb)+": <b>"+esc(v||"belum terbaca")+"</b></li>").join("");
+  if(ex.shopId) h+='<li class="done">ID produk: <b>'+esc("shop "+ex.shopId+" / item "+ex.itemId)+"</b></li>";
+  if(Array.isArray(ex.source)&&ex.source.length) h+='<li class="done">Sumber data: <b>'+esc(ex.source.join(", "))+"</b></li>";
   if(Array.isArray(ex.missing)&&ex.missing.length) h+='<li class="miss">Belum terbaca: '+esc(ex.missing.join(", "))+" — isi manual persis seperti di marketplace, jangan ditebak.</li>";
+  if(ex.note) h+='<li style="color:var(--muted)">'+esc(ex.note)+"</li>";
   return h;
 }
 async function doExtract(url){

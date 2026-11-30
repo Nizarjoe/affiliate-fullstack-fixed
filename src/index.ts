@@ -167,16 +167,74 @@ export default {
       }
     }
 
-    // ---------- EXTRACT (dengan validasi link) ----------
+    // ---------- EXTRACT (multi-strategi: resolve shortlink + slug parsing + og:image) ----------
     if (path === '/api/extract' && req.method === 'POST') {
-      const u = String(body.url || '').trim()
-      if (!u.startsWith('http')) return err('URL tidak valid')
+      let u = String(body.url || '').trim()
+      if (!u.startsWith('http')) return err('URL tidak valid — mulai dari https://')
       let platform = 'Shopee'
-      if (/tiktok\.com/i.test(u)) platform = 'TikTok Shop'
-      else if (/tokopedia\.com/i.test(u)) platform = 'Tokopedia'
-      else if (/lazada/i.test(u)) platform = 'Lazada'
-      // FIX: tandai jujur bahwa scraping butuh konfigurasi marketplace API
-      return json({ name: '', platform, price: 0, originalPrice: 0, description: '', imageUrl: '', gallery: [], category: '', rating: '', sold: '', stock: '', finalUrl: u, missing: ['harga', 'foto produk', 'deskripsi', 'semua field — isi manual'], priceSource: '', affiliateLink: u, note: 'Auto-extract penuh butuh Marketplace API resmi. Isi field manual — data dijamin akurat karena kamu isi sendiri.' })
+      if (/tiktok|tokopedia|lazada/i.test(u)) {
+        if (/tiktok/i.test(u)) platform = 'TikTok Shop'
+        else if (/tokopedia/i.test(u)) platform = 'Tokopedia'
+        else platform = 'Lazada'
+      }
+      let finalUrl = u
+      let fetched = ''
+      try {
+        // 1) resolve shortlink / ambil HTML (UA browser)
+        const r = await fetch(u, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36', 'Accept-Language': 'id-ID,id;q=0.9' } })
+        finalUrl = r.url || u
+        fetched = await r.text()
+      } catch { /* lanjut slug parse dari URL asli */ }
+
+      const result: any = { name: '', platform, price: 0, originalPrice: 0, description: '', imageUrl: '', category: '', rating: '', sold: '', stock: '', finalUrl, affiliateLink: u, source: [] }
+
+      // 2) JSON-LD & OpenGraph dari HTML (kalau halaman tidak diblok)
+      const ld = fetched.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)
+      if (ld) {
+        try {
+          const j = JSON.parse(ld[1])
+          const obj = Array.isArray(j) ? j.find(x => x['@type'] === 'Product') || j[0] : j
+          if (obj?.name) { result.name = String(obj.name); result.source.push('JSON-LD nama') }
+          if (obj?.image) result.imageUrl = typeof obj.image === 'string' ? obj.image : obj.image?.[0] || ''
+          if (obj?.offers?.price) { result.price = Number(obj.offers.price) || 0; result.priceSource = 'JSON-LD' }
+          if (obj?.description) result.description = String(obj.description).slice(0, 500)
+        } catch {}
+      }
+      const ogTitle = fetched.match(/<meta[^>]*property="og:title"[^>]*content="([^"]+)"/)
+      const ogImage = fetched.match(/<meta[^>]*property="og:image"[^>]*content="([^"]+)"/)
+      if (ogTitle && !result.name) { result.name = ogTitle[1].split('|')[0].trim(); result.source.push('og:title') }
+      if (ogImage && !result.imageUrl) { result.imageUrl = ogImage[1]; result.source.push('og:image') }
+
+      // 3) SLUG PARSING (shopee & tokopedia pattern) — paling andal
+      const sp = finalUrl.match(/shopee\.co\.id\/([^\/]+)-i\.(\d+)\.(\d+)/)
+      if (sp) {
+        const slugName = decodeURIComponent(sp[1]).replace(/-/g, ' ')
+        if (!result.name) { result.name = slugName; result.source.push('URL slug') }
+        result.shopId = sp[2]; result.itemId = sp[3]
+        result.detailUrl = `https://shopee.co.id/api/v4/pdp/get_pc?shop_id=${sp[2]}&item_id=${sp[3]}`
+      }
+      const tp = finalUrl.match(/tokopedia\.com\/([^\/]+)\/([^\/?]+)/)
+      if (tp && !result.name) {
+        const slugName = decodeURIComponent(tp[2]).replace(/-/g, ' ')
+        if (slugName.length > 3 && slugName !== 'etalase') { result.name = slugName; result.source.push('URL slug tokopedia') }
+      }
+      // harga dari slug shopee format "-RpXXX" kadang ada; regex harga dari title
+      if (!result.price) {
+        const pm = (result.name || '').match(/Rp\s?([\d.,]+)/i) || fetched.match(/"price":\s*"?([\d,.]+)"?/)?.slice(0,1)
+        if (pm) { result.price = Number(pm[1].replace(/\./g, '').replace(/,/g, '')) || 0; if (result.price) result.source.push('regex harga') }
+      }
+
+      // 4) field yang masih kosong
+      const missing: string[] = []
+      if (!result.name) missing.push('nama')
+      if (!result.price) missing.push('harga')
+      if (!result.imageUrl) missing.push('foto produk')
+      if (!result.description) missing.push('deskripsi')
+      result.missing = missing
+      result.note = missing.length
+        ? `Ter-ekstrak: ${result.source.length ? result.source.join(', ') : 'URL & platform'}. Butuh diisi manual: ${missing.join(', ')}. (Marketplace memblokir scraping penuh — anti-bot. Untuk auto penuh, daftar Shopee/TikTok Affiliate Open API.)`
+        : 'Semua field ter-ekstrak otomatis ✓'
+      return json(result)
     }
 
     // ---------- CONTENTS / GENERATE ----------
